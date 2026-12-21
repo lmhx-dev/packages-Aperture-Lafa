@@ -37,6 +37,8 @@ fun main() {
         val zoom = router.ratioFromLinearZoom(progress)
         check(abs(router.linearZoomFromRatio(zoom) - progress) < 0.00001f)
     }
+    check(abs(router.linearZoomFromRatio(2.9f) - 0.5f) < 0.00001f)
+    check(abs(router.ratioFromLinearZoom(0.5f) - 2.9f) < 0.0001f)
     check(router.target(-100f).globalZoomRatio == router.minZoomRatio)
     check(router.target(1000f).globalZoomRatio == router.maxZoomRatio)
     check(runCatching { router.target(Float.NaN) }.isFailure)
@@ -49,6 +51,8 @@ fun main() {
     ))
     check(cropped.target(3.5f).cameraId == "main")
     check(cropped.target(3.7f).cameraId == "tele")
+    check(abs(cropped.linearZoomFromRatio(3.6f) - 0.5f) < 0.00001f)
+    check(abs(cropped.ratioFromLinearZoom(0.5f) - 3.6f) < 0.0001f)
     val extendedLenses = listOf(
         PhysicalCameraZoom.Lens("2", 1f, 1f, 10f, 100f),
         PhysicalCameraZoom.Lens("3", 0.8f, 1f, 10f, 100f),
@@ -57,6 +61,13 @@ fun main() {
     val extended = PhysicalCameraZoom(extendedLenses, 120f)
     check(abs(extended.maxZoomRatio - 120f) < 0.0001f)
     check(extended.maxZoomRatioForCamera("2") == 10f)
+    check(abs(extended.linearZoomFromRatio(2.86f) - 0.5f) < 0.00001f)
+    check(abs(extended.ratioFromLinearZoom(0.5f) - 2.86f) < 0.0001f)
+    check(extended.linearZoomFromRatio(120f) == 1f)
+    val twentyXProgress = extended.linearZoomFromRatio(20f)
+    val telephotoTrackProgress = (twentyXProgress - 0.5f) / 0.5f
+    check(telephotoTrackProgress >= 0f && telephotoTrackProgress < 0.4f)
+    check(abs(extended.ratioFromLinearZoom(twentyXProgress) - 20f) < 0.001f)
     for (zoom in listOf(3f, 28.6f, 30f, 60f, 120f, 60f, 30f, 28.6f, 3f, 1f)) {
         val target = extended.target(zoom)
         check(target.cameraId == if (zoom < 2.86f) "2" else "4")
