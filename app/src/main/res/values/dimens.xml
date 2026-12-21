@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="camera_preview_vertical_offset">20dp</dimen>
+    <dimen name="camera_preview_vertical_offset">40dp</dimen>
 </resources>
